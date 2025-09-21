@@ -243,11 +243,11 @@ function ProductPage() {
   return (
     <div className="product-page">
       <nav className="breadcrumb">
-        <Link to="/">Bosh sahifa</Link> &gt; 
-        <Link to="/">Barcha toifalar</Link> &gt; 
-        <Link to="/">Elektronika</Link> &gt; 
-        <Link to="/">Smartfonlar va telefonlar</Link> &gt; 
-        <Link to="/">Smartfonlar Android</Link>
+        <Link to="/">Bosh sahifa</Link> &gt; <br />
+        <Link to="/">Barcha toifalar</Link> &gt; <br />
+        <Link to="/">Elektronika</Link> &gt; <br />
+        <Link to="/">Smartfonlar va telefonlar</Link> &gt;<br /> 
+        <Link to="/">Smartfonlar Android</Link><br />
       </nav>
 
       <div className="product-container">
