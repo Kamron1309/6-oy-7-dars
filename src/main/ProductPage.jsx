@@ -1,221 +1,345 @@
-import { useState, useEffect } from 'react';
-import { useSearchParams, useParams } from 'react-router-dom';
-import './ProductPage.css';
+import React, { useState, useEffect } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Link,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import axios from "axios";
 
-const ProductPage = () => {
+function App() {
+  return (
+    <Router>
+      <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
+        <Header />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<UzumMarket />} />
+            <Route path="/mothers-kids" element={<MothersKids />} />
+            <Route path="/product/:id" element={<ProductPage />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+    </Router>
+  );
+}
+
+function Header() {
+  return (
+    <header className="bg-white shadow sticky top-0 z-10">
+      <nav className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+        <Link to="/" className="text-2xl font-bold text-purple-600">
+          Uzum Market
+        </Link>
+        <div className="space-x-6">
+          <Link to="/" className="hover:text-purple-600 font-medium">
+            Arzon narxlar
+          </Link>
+          <Link to="/mothers-kids" className="hover:text-purple-600 font-medium">
+            Muddatli to'lov
+          </Link>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="bg-gray-900 text-gray-200 py-4 text-center">
+      <p>© 2025 Uzum Market. Barcha huquqlar himoyalangan.</p>
+    </footer>
+  );
+}
+
+function UzumMarket() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get(
+          "https://68a6b3c3639c6a54e99f8b80.mockapi.io/dustim/market"
+        );
+        setProducts(res.data);
+        setLoading(false);
+      } catch (err) {
+        setError("Mahsulotlarni yuklashda xatolik yuz berdi");
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  if (loading) return <div className="p-6 text-center">Yuklanmoqda...</div>;
+  if (error) return <div className="p-6 text-red-600 text-center">{error}</div>;
+
+  return (
+    <div>
+      <div className="bg-purple-600 text-white py-12 text-center">
+        <h1 className="text-3xl font-bold">Foydali xaridlar uchun mikroqarz oling</h1>
+        <div className="mt-3 bg-white text-purple-700 inline-block px-4 py-1 rounded-full text-sm font-medium">
+          Stavka pasaytirilgan: 20% ga
+        </div>
+        <p className="mt-2">15–30 SENTABR</p>
+      </div>
+
+      <section className="max-w-7xl mx-auto px-4 py-8">
+        <h2 className="text-xl font-semibold mb-6">Arzon narxlar</h2>
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ProductCard({ product }) {
+  return (
+    <div className="bg-white shadow rounded-lg overflow-hidden flex flex-col">
+      <Link to={`/product/${product.id}`} className="block">
+        <div className="relative">
+          <img
+            src={product.image || product.img || "/placeholder-image.jpg"}
+            alt={product.title || product.name}
+            className="w-full h-48 object-cover"
+            onError={(e) => {
+              e.target.src =
+                "https://via.placeholder.com/250x200?text=Rasm+Yuklanmadi";
+            }}
+          />
+          {product.oldPrice && product.price && (
+            <span className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 text-xs rounded">
+              {Math.round(
+                (1 - parseFloat(product.price) / parseFloat(product.oldPrice)) *
+                  100
+              )}
+              %
+            </span>
+          )}
+        </div>
+      </Link>
+      <div className="p-4 flex flex-col flex-1">
+        <h3 className="font-semibold text-gray-800 mb-1">
+          {product.title || product.name}
+        </h3>
+        <p className="text-sm text-gray-600 flex-1">
+          {product.description || product.desc}
+        </p>
+        {product.rating && (
+          <div className="mt-2 flex items-center text-yellow-500 text-sm">
+            ★ <span className="ml-1">{product.rating}</span>
+            <span className="ml-1 text-gray-500">
+              ({product.reviews || product.reviewCount} sharh)
+            </span>
+          </div>
+        )}
+        <div className="mt-2 flex items-center space-x-2">
+          {product.oldPrice && (
+            <span className="line-through text-gray-500 text-sm">
+              {product.oldPrice} so'm
+            </span>
+          )}
+          <span className="text-lg font-bold text-purple-600">
+            {product.price} so'm
+          </span>
+        </div>
+        <Link
+          to={`/product/${product.id}`}
+          className="mt-3 bg-purple-600 text-white text-center py-2 rounded hover:bg-purple-700 transition"
+        >
+          Mahsulot sahifasiga o'tish
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function MothersKids() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get(
+          "https://68a6b3c3639c6a54e99f8b80.mockapi.io/dustim/market"
+        );
+        setProducts(res.data.slice(0, 6));
+        setLoading(false);
+      } catch (err) {
+        setError("Mahsulotlarni yuklashda xatolik yuz berdi");
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  if (loading) return <div className="p-6 text-center">Yuklanmoqda...</div>;
+  if (error) return <div className="p-6 text-red-600 text-center">{error}</div>;
+
+  return (
+    <div>
+      <div className="bg-purple-500 text-white py-12 text-center">
+        <h1 className="text-3xl font-bold">Muddatli to'lov toplami</h1>
+        <p className="mt-2">Hozir sotib oling, keyin to'lang</p>
+      </div>
+
+      <section className="max-w-7xl mx-auto px-4 py-8">
+        <h2 className="text-xl font-semibold mb-6">Maxsus takliflar</h2>
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ProductPage() {
+  const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { id } = useParams(); // Get product ID from URL
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Get current selections from URL or use defaults
-  const color = searchParams.get('color') || 'tilla';
-  const memory = searchParams.get('memory') || '8-256';
+  const color = searchParams.get("color") || "tilla";
+  const memory = searchParams.get("memory") || "8-256";
 
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        // Fetch specific product by ID
-        const response = await fetch(`https://68a6b3c3639c6a54e99f8b80.mockapi.io/dustim/market/${id}`);
-        
-        if (!response.ok) {
-          throw new Error('Mahsulot topilmadi');
-        }
-        
-        const data = await response.json();
-        setProduct(data);
+        const res = await axios.get(
+          `https://68a6b3c3639c6a54e99f8b80.mockapi.io/dustim/market/${id}`
+        );
+        if (!res.data) throw new Error("Mahsulot topilmadi");
+        setProduct(res.data);
       } catch (err) {
         setError(err.message);
       } finally {
         setLoading(false);
       }
     };
-
-    if (id) {
-      fetchProduct();
-    } else {
-      setError('Mahsulot ID si topilmadi');
-      setLoading(false);
-    }
+    if (id) fetchProduct();
   }, [id]);
 
-  const handleColorChange = (newColor) => {
-    setSearchParams({ color: newColor, memory });
-  };
+  const handleColorChange = (c) => setSearchParams({ color: c, memory });
+  const handleMemoryChange = (m) => setSearchParams({ color, memory: m });
 
-  const handleMemoryChange = (newMemory) => {
-    setSearchParams({ color, memory: newMemory });
-  };
-
-  if (loading) return <div className="loading">Mahsulot ma'lumotlari yuklanmoqda...</div>;
-  if (error) return <div className="error">Xatolik: {error}</div>;
-  if (!product) return <div className="error">Mahsulot topilmadi</div>;
+  if (loading) return <div className="p-6 text-center">Yuklanmoqda...</div>;
+  if (error) return <div className="p-6 text-red-600 text-center">Xatolik: {error}</div>;
+  if (!product) return <div className="p-6 text-center">Mahsulot topilmadi</div>;
 
   return (
-    <div className="product-page">
-      <nav className="breadcrumb">
-        <a href="/">Bosh sahifa</a> &gt; 
-        <a href="/">Barcha toifalar</a> &gt; 
-        <a href="/">Elektronika</a> &gt; 
-        <a href="/">Smartfonlar va telefonlar</a> &gt; 
-        <a href="/">Smartfonlar Android</a>
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <nav className="text-sm text-gray-500 mb-6 space-x-2">
+        <Link to="/" className="hover:text-purple-600">Bosh sahifa</Link> &gt;
+        <Link to="/" className="hover:text-purple-600"> Elektronika</Link> &gt;
+        <Link to="/" className="hover:text-purple-600"> Smartfonlar</Link>
       </nav>
 
-      <div className="product-container">
-        <div className="product-gallery">
-          <div className="product-image">
-            <img 
-              src={product.image || `/api/placeholder/400/500?text=${product.name}+${color}`} 
-              alt={`${product.name} in ${color}`} 
-            />
-          </div>
+      <div className="grid lg:grid-cols-2 gap-8">
+        <div>
+          <img
+            src={product.image || product.img}
+            alt={product.name}
+            className="w-full rounded-lg shadow"
+            onError={(e) =>
+              (e.target.src =
+                "https://via.placeholder.com/400x500?text=Rasm+Yuklanmadi")
+            }
+          />
         </div>
 
-        <div className="product-info">
-          <h1>{product.name}, {memory.replace('-', '/')} GB, 6.9" IPS-display, 50 MP, 7000 mAh, 33 Vt tez quvvatlash</h1>
-          
-          <div className="rating">
-            <div className="stars">★★★★★</div>
-            <span className="score">4.9 (11 sharh)</span>
-            <span className="orders">- 100+ buyurtma</span>
+        <div>
+          <h1 className="text-2xl font-bold mb-2">
+            {product.name}, {memory.replace("-", "/")} GB
+          </h1>
+
+          <div className="flex items-center text-yellow-500 space-x-2 mb-3">
+            <span>★★★★★</span>
+            <span className="text-gray-600">(11 sharh)</span>
+            <span className="text-gray-500">- 100+ buyurtma</span>
           </div>
 
-          <div className="discount-badge">77%</div>
+          <div className="mb-4">
+            <span className="text-3xl font-bold text-purple-600">
+              {product.price} so'm
+            </span>
+            {product.oldPrice && (
+              <span className="ml-3 line-through text-gray-500">
+                {product.oldPrice} so'm
+              </span>
+            )}
+          </div>
 
-          <div className="product-variants">
-            <div className="variant-section">
-              <h3>Rang: <span className="selected-color">{color}</span></h3>
-              <div className="color-options">
-                <button 
-                  className={`color-option ${color === 'tilla' ? 'active' : ''}`}
-                  onClick={() => handleColorChange('tilla')}
-                  aria-label="Tilla rang"
-                >
-                  <span className="color-swatch tilla"></span>
-                </button>
-                <button 
-                  className={`color-option ${color === 'qora' ? 'active' : ''}`}
-                  onClick={() => handleColorChange('qora')}
-                  aria-label="Qora rang"
-                >
-                  <span className="color-swatch qora"></span>
-                </button>
-                <button 
-                  className={`color-option ${color === 'kok' ? 'active' : ''}`}
-                  onClick={() => handleColorChange('kok')}
-                  aria-label="Ko'k rang"
-                >
-                  <span className="color-swatch kok"></span>
-                </button>
-              </div>
-            </div>
-
-            <div className="variant-section">
-              <h3>Xotira: <span className="selected-memory">{memory.replace('-', '/')} GB</span></h3>
-              <div className="memory-options">
-                <button 
-                  className={`memory-option ${memory === '6-128' ? 'active' : ''}`}
-                  onClick={() => handleMemoryChange('6-128')}
-                >
-                  6GB / 128GB
-                </button>
-                <button 
-                  className={`memory-option ${memory === '8-256' ? 'active' : ''}`}
-                  onClick={() => handleMemoryChange('8-256')}
-                >
-                  8GB / 256GB
-                </button>
-                <button 
-                  className={`memory-option ${memory === '8-128' ? 'active' : ''}`}
-                  onClick={() => handleMemoryChange('8-128')}
-                >
-                  8GB / 128GB
-                </button>
-              </div>
-              <p className="size-info">O'lchamlar hagida batafsil</p>
+          <div className="mb-4">
+            <h3 className="font-semibold">Rang:</h3>
+            <div className="flex space-x-2 mt-2">
+              {["tilla", "qora", "kok"].map((c) => (
+                <button
+                  key={c}
+                  onClick={() => handleColorChange(c)}
+                  className={`w-8 h-8 rounded-full border-2 ${
+                    color === c ? "border-purple-600" : "border-gray-300"
+                  }`}
+                  style={{
+                    backgroundColor:
+                      c === "tilla" ? "gold" : c === "qora" ? "black" : "blue",
+                  }}
+                ></button>
+              ))}
             </div>
           </div>
 
-<Link to={`/product/${product.id}`} className="product-link">
-  Ko'rish
-</Link>
-
-          <div className="product-features">
-            <div className="feature">
-              <h4>Displey</h4>
-              <p>IPS LCD 144Hz</p>
-              <p>Formirovaniye displeya v kajdoy chastote</p>
-            </div>
-            
-            <div className="feature">
-              <h4>Kamera</h4>
-              <p>50MP</p>
-              <p>ABZ, 300+</p>
-            </div>
-            
-            <div className="feature">
-              <h4>Protsessor</h4>
-              <p>Snapdragon 685</p>
-              <p>Yesli soderzhatsya ukazaniya avtomatizirovannoy protsessii</p>
-            </div>
-            
-            <div className="feature">
-              <h4>Batareya</h4>
-              <p>7000 mAh</p>
-              <p>Rabotayte dnyami, a ne chasami</p>
-              <p>2,26 dnya ispolzovaniya (1600 tsiklov)</p>
+          <div className="mb-6">
+            <h3 className="font-semibold">Xotira:</h3>
+            <div className="flex space-x-2 mt-2">
+              {["6-128", "8-256", "8-128"].map((m) => (
+                <button
+                  key={m}
+                  onClick={() => handleMemoryChange(m)}
+                  className={`px-4 py-2 rounded border ${
+                    memory === m
+                      ? "bg-purple-600 text-white"
+                      : "bg-white text-gray-700"
+                  }`}
+                >
+                  {m.replace("-", "/")} GB
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="price-section">
-            <span className="current-price">{product.price} so'm</span>
-            <span className="original-price">{product.originalPrice} so'm</span>
-          </div>
-
-          <div className="product-actions">
-            <button className="buy-button">Sotib olish</button>
-            <button className="cart-button">Savatchaga qo'shish</button>
+          <div className="flex space-x-4">
+            <button className="bg-purple-600 text-white px-6 py-2 rounded hover:bg-purple-700">
+              Sotib olish
+            </button>
+            <button className="bg-gray-200 px-6 py-2 rounded hover:bg-gray-300">
+              Savatchaga qo'shish
+            </button>
           </div>
         </div>
       </div>
 
-      <div className="product-tabs">
-        <div className="tab active">Tovar</div>
-        <div className="tab">Opisaniye</div>
-        <div className="tab">Xarakteristiki</div>
-        <div className="tab">Pomoshchnik</div>
-      </div>
-
-      <div className="product-details">
-        <h2>{product.name}</h2>
-        
-        <div className="detail-section">
-          <h3>Rabotayte dnyami, a ne chasami</h3>
-          <p>2,26 dnya ispolzovaniya (1600 tsiklov)</p>
-          <p>7000mAh Massivnyy akkumulyator, modeliruyemyy s kryshkoy 7.5mAh</p>
-        </div>
-        
-        <div className="detail-section">
-          <h3>Dizayn</h3>
-          <p>Chetverougolnaya izognutaya konstruktsiya dlya udobstva v ruke</p>
-          <p>Zashchita otklyucheniya 0°A</p>
-        </div>
-        
-        <div className="detail-section">
-          <h3>Displey</h3>
-          <p>Inversivnyy 6,9-dyumovyy displey</p>
-        </div>
-        
-        <div className="detail-section">
-          <h3>Protsessor</h3>
-          <p>Snapdragon® 685 s podderzhkoy 5G</p>
-          <p>490,000+ ALBARENTSY</p>
-        </div>
+      <div className="mt-10">
+        <h2 className="text-xl font-bold mb-4">Mahsulot tafsilotlari</h2>
+        <p className="text-gray-700">
+          7000 mAh batareya, Snapdragon protsessor, IPS LCD displey va yuqori sifatli kamera bilan jihozlangan.
+        </p>
       </div>
     </div>
   );
-};
+}
 
-export default ProductPage;
+export default App;
